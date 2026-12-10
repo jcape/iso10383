@@ -8,7 +8,7 @@ iso10383-macros = { path = "./macros", version = "=0.7.1" }
 iso10383-parser = { path = "./parser", version = "=0.7.1" }
 iso10383-types = { path = "./types", version = "=0.7.1" }
 iso17442-types = { default-features = false, version = "0.4.0" }
-iso3166-static = { default-features = false, version = "0.4.2" }
+iso3166-static = { default-features = false, version = "0.5.0" }
 jiff = { default-features = false, version = "0.2.38" }
 quick-xml = { features = ["serialize"], version = "0.42.0" }
 serde = { default-features = false, version = "1.0.229" }
