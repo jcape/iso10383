@@ -23,6 +23,7 @@ const TESTS_DIR: &str = "tests";
     sep2026 = {"2026-09-14.xml", 2883},
     oct2026 = {"2026-10-12.xml", 2889},
     nov2026 = {"2026-11-09.xml", 2893},
+    dec2026 = {"2026-12-14.xml", 2904},
 )]
 fn all_historical(file: &str, count: usize) {
     let filepath = PathBuf::from(BASE_PATH).join(TESTS_DIR).join(file);

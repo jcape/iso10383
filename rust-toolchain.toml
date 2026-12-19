@@ -1,12 +1,4 @@
 [toolchain]
 channel = "stable"
-components = [
-  "cargo",
-  "clippy",
-  "rust-analyzer",
-  "rust-src",
-  "rust-std",
-  "rustc",
-  "rustfmt",
-]
+components = ["cargo", "clippy", "rust-src", "rust-std", "rustc", "rustfmt"]
 profile = "default"
