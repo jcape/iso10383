@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.2](https://github.com/jcape/iso10383/compare/iso10383-macros-v0.7.1...iso10383-macros-v0.7.2) - 2026-12-19
+
+### Other
+
+- *(deps)* update itertools requirement from 0.15 to 0.16
+- release v0.7.1
+
 ## [0.7.1](https://github.com/jcape/iso10383/compare/iso10383-macros-v0.7.0...iso10383-macros-v0.7.1) - 2026-11-09
 
 ### Other
