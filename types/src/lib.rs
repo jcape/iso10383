@@ -34,15 +34,16 @@ const fn check_mic(bytes: &[u8]) -> Result<(), Error> {
     }
 
     let mut i = 0;
+    let mut retval = Ok(());
     while i < MIC_SIZE {
-        if !bytes[i].is_ascii_digit() && !bytes[i].is_ascii_uppercase() {
-            return Err(Error::InvalidCharacter(i));
+        if retval.is_ok() && !bytes[i].is_ascii_digit() && !bytes[i].is_ascii_uppercase() {
+            retval = Err(Error::InvalidCharacter(i));
         }
 
         i += 1;
     }
 
-    Ok(())
+    retval
 }
 
 /// An enumeration of errors when validating a MIC.
@@ -76,21 +77,30 @@ impl CoreError for Error {}
 pub struct mic([u8]);
 
 impl mic {
-    /// Directly cast a byte slice to a type mic borrow.
+    /// Create a new MIC from the given bytes without validating the bytes are a valid MIC.
+    ///
+    /// # Safety
+    ///
+    /// The given bytes must be verified to be 4 US-ASCII uppercase alphanumeric characters for the
+    /// invariants of this type to hold.
+    #[expect(unsafe_code)]
+    #[must_use]
     #[ref_cast_custom]
-    pub(crate) const fn from_bytes_unchecked(src: &[u8]) -> &Self;
+    pub const unsafe fn from_bytes_unchecked(src: &[u8]) -> &Self;
 
     /// Create a new MIC from the given bytes.
     ///
     /// # Errors
     ///
     /// If the bytes slice does not contain an well-formed MIC of the correct length.
+    #[expect(unsafe_code)]
     #[inline]
     pub const fn from_bytes(src: &[u8]) -> Result<&Self, Error> {
         if let Err(e) = check_mic(src) {
             Err(e)
         } else {
-            Ok(Self::from_bytes_unchecked(src))
+            // SAFETY: The bytes have been manually checked directly above.
+            Ok(unsafe { Self::from_bytes_unchecked(src) })
         }
     }
 
@@ -99,6 +109,7 @@ impl mic {
     /// # Errors
     ///
     /// If the give string slice does not contain a valid MIC code.
+    #[expect(unsafe_code)]
     #[inline]
     pub const fn from_str(src: &str) -> Result<&Self, Error> {
         let bytes = src.as_bytes();
@@ -106,7 +117,8 @@ impl mic {
         if let Err(e) = check_mic(bytes) {
             Err(e)
         } else {
-            Ok(Self::from_bytes_unchecked(bytes))
+            // SAFETY: The bytes have been manually checked directly above.
+            Ok(unsafe { Self::from_bytes_unchecked(bytes) })
         }
     }
 
@@ -122,15 +134,17 @@ impl mic {
     #[inline]
     #[must_use]
     pub const fn as_str(&self) -> &str {
-        // SAFETY: a mic slice is validated before construction
+        // SAFETY: our bytes are validated as ASCII-7 alphanumeric uppercase before construction.
         unsafe { str::from_utf8_unchecked(&self.0) }
     }
 
     /// Get an owned copy of this MIC.
+    #[expect(unsafe_code)]
     #[inline]
     #[must_use]
     pub const fn to_mic(&self) -> Mic {
-        Mic::from_bytes_unchecked(&self.0)
+        // SAFETY: our bytes are validated as ASCII-7 alphanumeric uppercase before construction.
+        unsafe { Mic::from_bytes_unchecked(&self.0) }
     }
 }
 
@@ -166,16 +180,20 @@ pub struct Mic([u8; MIC_SIZE]);
 
 impl Mic {
     /// Create a new instance from an unchecked array of bytes.
-    pub(crate) const fn from_byte_array_unchecked(bytes: [u8; MIC_SIZE]) -> Self {
+    #[expect(unsafe_code)]
+    pub(crate) const unsafe fn from_byte_array_unchecked(bytes: [u8; MIC_SIZE]) -> Self {
         Self(bytes)
     }
 
     /// Create a new instance from a byte slice.
-    pub(crate) const fn from_bytes_unchecked(src: &[u8]) -> Self {
+    #[expect(unsafe_code)]
+    pub(crate) const unsafe fn from_bytes_unchecked(src: &[u8]) -> Self {
         let mut bytes = [0u8; MIC_SIZE];
         let (value, _reject) = src.split_at(MIC_SIZE);
         bytes.copy_from_slice(value);
-        Self::from_byte_array_unchecked(bytes)
+
+        // SAFETY: Both functions must be called with pre-validated bytes.
+        unsafe { Self::from_byte_array_unchecked(bytes) }
     }
 
     /// Create a new MIC by taking ownership of a byte array.
@@ -183,12 +201,14 @@ impl Mic {
     /// # Errors
     ///
     /// If the given byte array does not contain a well-formed MIC.
+    #[expect(unsafe_code)]
     #[inline]
     pub const fn from_byte_array(bytes: [u8; MIC_SIZE]) -> Result<Self, Error> {
         if let Err(e) = check_mic(&bytes) {
             Err(e)
         } else {
-            Ok(Self::from_byte_array_unchecked(bytes))
+            // SAFETY: These bytes were verified by check_mic() immediately preceding this use.
+            Ok(unsafe { Self::from_byte_array_unchecked(bytes) })
         }
     }
 
@@ -197,12 +217,14 @@ impl Mic {
     /// # Errors
     ///
     /// If the given byte slice does not contain a well-formed MIC.
+    #[expect(unsafe_code)]
     #[inline]
     pub const fn from_bytes(src: &[u8]) -> Result<Self, Error> {
         if let Err(e) = check_mic(src) {
             Err(e)
         } else {
-            Ok(Self::from_bytes_unchecked(src))
+            // SAFETY: These bytes were verified by check_mic() immediately preceding this use.
+            Ok(unsafe { Self::from_bytes_unchecked(src) })
         }
     }
 
@@ -234,10 +256,13 @@ impl Mic {
     }
 
     /// Borrow this MIC as a MIC slice.
+    #[expect(unsafe_code)]
     #[inline]
     #[must_use]
     pub const fn as_mic(&self) -> &mic {
-        mic::from_bytes_unchecked(&self.0)
+        // SAFETY: The internal byte array is guaranteed to contain only ASCII digits and uppercase
+        // characters on construction.
+        unsafe { mic::from_bytes_unchecked(&self.0) }
     }
 }
 
@@ -258,16 +283,22 @@ impl AsRef<str> for Mic {
 impl Deref for Mic {
     type Target = mic;
 
+    #[expect(unsafe_code)]
     #[inline]
     fn deref(&self) -> &Self::Target {
-        mic::from_bytes_unchecked(&self.0)
+        // SAFETY: The internal byte array is guaranteed to contain only ASCII digits and uppercase
+        // characters on construction.
+        unsafe { mic::from_bytes_unchecked(&self.0) }
     }
 }
 
 impl Borrow<mic> for Mic {
+    #[expect(unsafe_code)]
     #[inline]
     fn borrow(&self) -> &mic {
-        mic::from_bytes_unchecked(&self.0)
+        // SAFETY: The internal byte array is guaranteed to contain only ASCII digits and uppercase
+        // characters on construction.
+        unsafe { mic::from_bytes_unchecked(&self.0) }
     }
 }
 

@@ -244,7 +244,7 @@ fn generate_code(
             #(
                 #[doc = #doc]
                 #deprecated
-                #ident = u32::from_be_bytes(*#code_bytes),
+                #ident = u32::from_le_bytes(*#code_bytes),
             )*
         }
 
@@ -290,20 +290,31 @@ fn generate_code(
             }
 
             /// Retrieve the corresponding MIC.
-            #[inline(never)]
+            ///
+            /// # Examples
+            ///
+            /// ```rust
+            /// use iso10383_static::Code;
+            /// use iso10383_types::mic;
+            ///
+            /// let m = Code::Iexg.as_mic();
+            /// assert_eq!(mic::from_bytes(b"IEXG").expect("mic"), m);
+            ///
+            /// let s = m.as_str();
+            /// assert_eq!("IEXG", s);
+            /// ```
+            #[expect(unsafe_code)]
+            #[inline]
             #[must_use]
-            #[expect(deprecated, reason = "Deprecated Code enum values will be matched")]
-            pub fn as_mic(&self) -> &'static ::iso10383_types::mic {
-                match self {
-                    #(
-                        Self::#ident => {
-                            match ::iso10383_types::mic::from_bytes(#code_bytes) {
-                                Ok(value) => value,
-                                Err(err) => panic!("Invalid MIC in generated code"),
-                            }
-                        },
-                    )*
-                }
+            pub const fn as_mic(&self) -> &::iso10383_types::mic {
+                let word = core::slice::from_ref(self);
+                let ptr = word.as_ptr().cast::<u8>();
+
+                // SAFETY: casting a &[u32] into a &[u8; 4] is safe.
+                let bytes = unsafe { ::core::slice::from_raw_parts(ptr, 4) };
+
+                // SAFETY: All of our values are the standard's own MIC codes.
+                unsafe { ::iso10383_types::mic::from_bytes_unchecked(bytes) }
             }
 
             /// Retrieve a struct containing constant details for this enum value.
