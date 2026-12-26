@@ -229,12 +229,12 @@ jobs:
           MIRIFLAGS: "-Zmiri-strict-provenance"
         run: |
           if [ ${{ matrix.features }} == "none" ]; then
-            cargo +nightly miri \
+            cargo +nightly miri test \
               --package iso10383-${{ matrix.crates }} \
               --release \
               --no-default-features
           else
-            cargo +nightly build \
+            cargo +nightly miri test \
               --package iso10383-${{ matrix.crates }} \
               --release \
               --no-default-features \
