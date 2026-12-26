@@ -169,6 +169,8 @@ fn generate_error() -> TokenStream {
         pub enum Error {
             /// The MIC was not found in the code enumeration.
             UnknownMic,
+            /// The MIC could not be parsed: {0}
+            Parse(::iso10383_types::Error),
         }
 
         impl ::core::fmt::Display for Error {
@@ -176,6 +178,17 @@ fn generate_error() -> TokenStream {
             fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
                 match self {
                     Self::UnknownMic => f.write_str("Unknown MIC"),
+                    Self::Parse(err) => write!(f, "MIC parsing error: {err}"),
+                }
+            }
+        }
+
+        impl ::core::error::Error for Error {
+            #[inline]
+            fn source(&self) -> Option<&(dyn ::core::error::Error + 'static)> {
+                match self {
+                    Self::UnknownMic => None,
+                    Self::Parse(err) => Some(err)
                 }
             }
         }
@@ -236,11 +249,34 @@ fn generate_code(
         }
 
         impl Code {
+            /// Get an enumerated value for the MIC contained in the given bytes.
+            ///
+            /// # Examples
+            ///
+            /// ```rust
+            /// use iso10383_static::Code;
+            /// const BYTES: &[u8] = b"IEXG";
+            ///
+            /// let code = Code::from_bytes(BYTES).expect("Valid bytes");
+            /// assert_eq!(Code::Iexg, code);
+            /// ```
+            ///
+            /// # Errors
+            ///
+            /// - [`Error::Parse`] when the bytes do not contain a potential MIC.
+            /// - [`Error::UnknownMic`] when the MIC value is unknown.
+            pub const fn from_bytes(value: &[u8]) -> Result<Self, Error> {
+                match ::iso10383_types::mic::from_bytes(value) {
+                    Ok(value) => Self::from_mic(value),
+                    Err(err) => Err(Error::Parse(err)),
+                }
+            }
+
             /// Get an enumerated value for the given MIC value, if it exists.
             ///
             /// # Errors
             ///
-            /// - [`Error::UnknownMic`] when the MIC value is unknown
+            /// - [`Error::UnknownMic`] when the MIC value is unknown.
             #[inline(never)]
             #[expect(deprecated, reason = "Deprecated Code enum values will be matched")]
             pub const fn from_mic(value: &::iso10383_types::mic) -> Result<Self, Error> {
