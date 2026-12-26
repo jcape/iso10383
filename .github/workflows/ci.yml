@@ -202,3 +202,41 @@ jobs:
         with:
           files: lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  miri:
+    name: Miri (nightly)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        features:
+          - none
+          - alloc
+          - serde
+          - serde,alloc
+        crates:
+          - types
+          - static
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: nightly
+          components: miri
+      - name: Setup Miri
+        run: cargo +nightly miri setup
+      - name: Run Miri
+        env:
+          MIRIFLAGS: "-Zmiri-strict-provenance"
+        run:
+          if [ ${{ matrix.features }} == "none" ]; then
+            cargo +nightly miri \
+              --package iso10383-${{ matrix.crates }} \
+              --release \
+              --no-default-features
+          else
+            cargo +nightly build \
+              --package iso10383-${{ matrix.crates }} \
+              --release \
+              --no-default-features \
+              --features "${{ matrix.features }}"
+          fi

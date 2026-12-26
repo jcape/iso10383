@@ -3,7 +3,7 @@
 mkdir -p /workspaces/iso10383/.cache/cargo
 ln -sf /usr/local/cargo/bin /workspaces/iso10383/.cache/cargo/
 
-rustup toolchain install nightly --profile default
+rustup toolchain install nightly --profile default --component miri,rust-src
 
 cargo binstall -q -y --force --locked prek
 cargo binstall -q -y --force --locked action-validator

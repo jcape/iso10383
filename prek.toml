@@ -2,7 +2,7 @@
 # See https://prek.j178.dev for more information.
 #:schema https://www.schemastore.org/prek.json
 
-default_env = { RUSTDOCFLAGS = "-D warnings", RUSTFLAGS = "-Dwarnings" }
+default_env = { MIRIFLAGS = "-Zmiri-strict-provenance", RUSTDOCFLAGS = "-D warnings", RUSTFLAGS = "-Dwarnings" }
 default_install_hook_types = ["commit-msg", "pre-commit"]
 exclude = '''
 (?x)^(
@@ -63,25 +63,25 @@ hooks = [
     "--all-features",
     "--document-private-items",
     "--no-deps",
-  ], files = '(\.rs|\.md|Cargo\.(toml|lock))$', id = "cargo-doc" },
+  ], id = "cargo-doc" },
   { args = [
     "--all-features",
   ], files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-check" },
   { args = [
     "--all-features",
-  ], files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-clippy" },
+  ], id = "cargo-clippy" },
   { args = [
     "--all-features",
-  ], files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-test" },
+  ], id = "cargo-miri-test" },
   { args = [
     "--all-features",
-  ], files = '(\.rs|\.md|Cargo\.(toml|lock))$', id = "cargo-test-doc" },
+  ], id = "cargo-test" },
   { args = [
-    "--allow-dirty",
-    "--allow-staged",
-  ], files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-fix" },
-  { files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-fmt" },
+    "--all-features",
+  ], id = "cargo-test-doc" },
   { files = '.*', id = "cargo-update" },
+  { files = 'rustfmt.toml|\.rs$', id = "cargo-fmt" },
+  { id = "cargo-fix" },
 ]
 repo = "https://github.com/AndrejOrsula/pre-commit-cargo"
 rev = "0.5.0"
