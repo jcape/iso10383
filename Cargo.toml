@@ -11,8 +11,8 @@ iso17442-types = { default-features = false, version = "0.4.0" }
 iso3166-static = { default-features = false, version = "0.5.0" }
 jiff = { default-features = false, version = "1.1.1" }
 quick-xml = { features = ["serialize"], version = "0.43.0" }
-serde = { default-features = false, version = "1.0.229" }
-serde_json = "1"
+serde = { default-features = false, version = "1.0.230" }
+serde_json = "1.0.157"
 zerocopy = { default-features = false, features = [
   "derive",
 ], version = "0.8.21" }

@@ -72,9 +72,6 @@ hooks = [
   ], id = "cargo-clippy" },
   { args = [
     "--all-features",
-  ], id = "cargo-miri-test" },
-  { args = [
-    "--all-features",
   ], id = "cargo-test" },
   { args = [
     "--all-features",
@@ -90,6 +87,8 @@ rev = "0.5.0"
 hooks = [
   { entry = "cargo +nightly no-std-check --manifest-path static/Cargo.toml", files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-no-std-check-static", language = "system", name = "cargo no-std-check (static)", pass_filenames = false },
   { entry = "cargo +nightly no-std-check --manifest-path types/Cargo.toml", files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-no-std-check-types", language = "system", name = "cargo no-std-check (types)", pass_filenames = false },
+  { entry = "cargo +nightly test --package iso10383-static --all-features", files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-miri-test-static", language = "system", name = "cargo miri test (static)", pass_filenames = false },
+  { entry = "cargo +nightly test --package iso10383-types --all-features", files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-miri-test-types", language = "system", name = "cargo miri test (types)", pass_filenames = false },
   { entry = "taplo check", id = "taplo", language = "system", name = "taplo check", pass_filenames = false },
   { entry = "taplo format", id = "taplo", language = "system", name = "taplo format", pass_filenames = false },
 ]
