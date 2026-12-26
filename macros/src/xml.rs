@@ -244,7 +244,7 @@ fn generate_code(
             #(
                 #[doc = #doc]
                 #deprecated
-                #ident = u32::from_le_bytes(*#code_bytes),
+                #ident = u32::from_ne_bytes(*#code_bytes),
             )*
         }
 
