@@ -243,5 +243,5 @@ jobs:
               --package iso10383-${{ matrix.crates }} \
               --release \
               --no-default-features \
-              --features "details,{{ matrix.features }}"
+              --features "details,${{ matrix.features }}"
           fi
