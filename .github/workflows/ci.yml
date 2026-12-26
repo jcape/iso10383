@@ -227,7 +227,7 @@ jobs:
       - name: Run Miri
         env:
           MIRIFLAGS: "-Zmiri-strict-provenance"
-        run:
+        run: |
           if [ ${{ matrix.features }} == "none" ]; then
             cargo +nightly miri \
               --package iso10383-${{ matrix.crates }} \
