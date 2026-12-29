@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0](https://github.com/jcape/iso10383/compare/iso10383-static-v0.7.2...iso10383-static-v0.8.0) - 2026-12-29
+
+### Fixed
+
+- [**breaking**] sort codes alphabetically on all platforms
+
+### Other
+
+- *(ci)* fix miri CI tests
+
 ## [0.7.2](https://github.com/jcape/iso10383/compare/iso10383-static-v0.7.1...iso10383-static-v0.7.2) - 2026-12-19
 
 ### Added

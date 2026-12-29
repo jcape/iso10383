@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0](https://github.com/jcape/iso10383/compare/iso10383-macros-v0.7.2...iso10383-macros-v0.8.0) - 2026-12-29
+
+### Added
+
+- [**breaking**] use native-endian encoding of code bytes
+- [**breaking**] enum value bytes, expose unchecked ctors
+
+### Fixed
+
+- [**breaking**] sort codes alphabetically on all platforms
+
+### Other
+
+- Add `Code::from_bytes`, impl `CoreError`.
+
 ## [0.7.2](https://github.com/jcape/iso10383/compare/iso10383-macros-v0.7.1...iso10383-macros-v0.7.2) - 2026-12-19
 
 ### Other
