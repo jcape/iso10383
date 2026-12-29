@@ -208,7 +208,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
 
   miri:
-    name: Miri (nightly)
+    name: Miri
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -236,12 +236,11 @@ jobs:
             cargo +nightly miri test \
               --package iso10383-${{ matrix.crates }} \
               --release \
-              --no-default-features \
-              --features "details"
+              --no-default-features
           else
             cargo +nightly miri test \
               --package iso10383-${{ matrix.crates }} \
               --release \
               --no-default-features \
-              --features "details,${{ matrix.features }}"
+              --features "${{ matrix.features }}"
           fi

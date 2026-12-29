@@ -45,17 +45,20 @@ assert_eq!(CODE, code);
 This example shows building a cache of exchange details from static details. An application concerned with displaying details of an exchange (e.g. the corporate name) can use this to build a fast-lookup cache of exchange details.
 
 ```rust
-use iso10383_static::{ALL_MICS, Code};
-use std::collections::HashMap;
+#[cfg(feature = "details")]
+{
+    use iso10383_static::{ALL_MICS, Code};
+    use std::collections::HashMap;
 
-let names_by_code = ALL_MICS.iter()
-    .map(|record| (record.code, record.name.clone()))
-    .collect::<HashMap<_, _>>();
+    let names_by_code = ALL_MICS.iter()
+        .map(|record| (record.code, record.name.clone()))
+        .collect::<HashMap<_, _>>();
 
-let iexg_name = names_by_code.get(&Code::Iexg)
-    .expect("The name should be found");
+    let iexg_name = names_by_code.get(&Code::Iexg)
+        .expect("The name should be found");
 
-assert_eq!("INVESTORS EXCHANGE", *iexg_name);
+    assert_eq!("INVESTORS EXCHANGE", *iexg_name);
+}
 ```
 
 [//]: # (badges)
