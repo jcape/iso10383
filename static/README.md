@@ -64,7 +64,7 @@ This example shows building a cache of exchange details from static details. An 
 [//]: # (badges)
 
 [crate-image]: https://img.shields.io/crates/v/iso10383-static.svg?style=for-the-badge
-[crate-link]: https://crates.io/crates/iso10383-static/0.7.2
-[docs-image]: https://img.shields.io/docsrs/iso10383-static/0.7.2?style=for-the-badge
-[docs-link]: https://docs.rs/iso10383-static/0.7.2/iso10383_static/
-[msrv-image]: https://img.shields.io/crates/msrv/iso10383-static/0.7.2?style=for-the-badge
+[crate-link]: https://crates.io/crates/iso10383-static/0.8.0
+[docs-image]: https://img.shields.io/docsrs/iso10383-static/0.8.0?style=for-the-badge
+[docs-link]: https://docs.rs/iso10383-static/0.8.0/iso10383_static/
+[msrv-image]: https://img.shields.io/crates/msrv/iso10383-static/0.8.0?style=for-the-badge
