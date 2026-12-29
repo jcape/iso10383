@@ -334,7 +334,9 @@ fn generate_code(
         impl Ord for Code {
             #[inline]
             fn cmp(&self, other: &Self) -> ::core::cmp::Ordering {
-                (&(*self as u32)).cmp(&(*other as u32))
+                // The bytes are stored in MIC order on every platform, so reading them as
+                // big-endian makes the first letter the most significant.
+                (*self as u32).to_be().cmp(&(*other as u32).to_be())
             }
         }
 
